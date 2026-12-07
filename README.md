@@ -4,9 +4,9 @@ Unabhängige Android-App für die Mondaine Stop2Go-Bluetooth-Wanduhr. Sie übert
 
 ## Für Android herunterladen
 
-[Zu den Downloads auf GitHub](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases)
+[Stop2Go Sync 1.5 für Android herunterladen (.apk)](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases/download/v1.5/Stop2Go-Sync-1.5.apk) · [Alle Versionen](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases)
 
-Öffne den gewünschten Release und lade unter **Assets** die Datei mit der Endung **.apk** auf dein Handy. Öffne die Datei und bestätige die Installation. Falls Android nachfragt, erlaube deinem Browser oder Dateimanager die Installation aus dieser Quelle.
+Öffne die Datei und bestätige die Installation. Falls Android nachfragt, erlaube deinem Browser oder Dateimanager die Installation aus dieser Quelle.
 
 ## Erster Abgleich
 
