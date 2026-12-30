@@ -1,35 +1,37 @@
-# Stop2Go Sync
+# Stop2Go Sync – Android
 
-Unabhängige Android-App für die Mondaine Stop2Go-Bluetooth-Wanduhr. Sie überträgt die Handyzeit an die Uhr, auf Wunsch automatisch zu mehreren Zeiten pro Woche.
+Unabhängige App für die Mondaine Stop2Go-Bluetooth-Wanduhr. Sie überträgt die Zeit des Handys an die Uhr, auf Wunsch automatisch nach einem Wochenplan.
 
-## Für Android herunterladen
+## Aktuelle veröffentlichte Version: 1.5
 
-[Stop2Go Sync 1.5 für Android herunterladen (.apk)](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases/download/v1.5/Stop2Go-Sync-1.5.apk) · [Alle Versionen](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases)
+[Stop2Go Sync 1.5 herunterladen (.apk)](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases/download/v1.5/Stop2Go-Sync-1.5.apk) · [Release und SHA-256](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases/tag/v1.5) · [Alle Versionen](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/releases)
 
-Öffne die Datei und bestätige die Installation. Falls Android nachfragt, erlaube deinem Browser oder Dateimanager die Installation aus dieser Quelle.
+1. Lade die APK aus diesem GitHub-Release auf dein Android-Handy.
+2. Öffne die Datei. Falls Android danach fragt, erlaube deinem Browser oder Dateimanager die Installation aus dieser Quelle. Diese Erlaubnis kannst du danach wieder deaktivieren.
+3. Für eine Aktualisierung installiere die neue, passend signierte APK über die bestehende App; eine Deinstallation kann lokale Einstellungen und Wochenpläne löschen. Bei einer Signaturwarnung nicht einfach deinstallieren.
 
 ## Erster Abgleich
 
-1. Schalte Bluetooth am Handy ein und bring die Uhr in Reichweite.
-2. Öffne **Sync → Jetzt synchronisieren** und erteile die angeforderte Bluetooth-Freigabe. Die App sucht bei jedem Versuch die Uhr mit dem Gerätenamen `MMT_CLOCK`. Das funktioniert auch nach einem Wechsel der Bluetooth-Adresse.
-3. Unter **Letzter Versuch** findest du das Ergebnis. Für regelmässige Abgleiche wähle **Termin hinzufügen**, stelle Wochentag und Uhrzeit ein und aktiviere den Wochenplan. Erteile die Freigabe für genaue Alarme, wenn Android danach fragt.
+1. Bluetooth einschalten und die Wanduhr in Reichweite bringen.
+2. **Sync → Jetzt synchronisieren** öffnen und der App die angeforderte Bluetooth-Freigabe erteilen. Sie sucht die Uhr mit dem Gerätenamen `MMT_CLOCK`, auch wenn deren Bluetooth-Adresse gewechselt hat.
+3. Unter **Letzter Versuch** findest du das Ergebnis. Für automatische Abgleiche **Termin hinzufügen**, Wochentag und Zeit wählen und den Wochenplan aktivieren. Erlaube genaue Alarme, falls Android danach fragt.
 
-Bei aktiviertem Wochenplan darfst du die App schliessen. Bluetooth muss zum Termin eingeschaltet sein. Nach **Beenden erzwingen** in den Android-Einstellungen öffne die App einmal erneut.
+Für den Wochenplan muss Bluetooth beim Termin eingeschaltet sein. Die App darf geschlossen werden; nach **Beenden erzwingen** in Android muss sie einmal erneut geöffnet werden.
 
 ## Bedienung
 
 | Tab | Funktionen |
 | --- | --- |
-| **Sync** | Sofort abgleichen, den nächsten Termin sehen und den Wochenplan bearbeiten oder pausieren. |
-| **Einstellungen** | Stop2Go umschalten, Temperatur anzeigen, zwischen °C und °F wechseln und die Uhrzeit manuell stellen. Beim Öffnen des Tabs liest die App Modus und Temperatur per Bluetooth. Die Uhrzeit bleibt dabei unverändert. |
+| **Sync** | Sofort abgleichen, nächsten Termin ansehen, Wochenplan bearbeiten oder pausieren. |
+| **Einstellungen** | Stop2Go umschalten, Temperatur anzeigen, °C/°F wechseln, Uhrzeit manuell stellen. Beim Öffnen liest die App Modus und Temperatur, ohne die Zeit zu verändern. |
 | **Benachrichtigungen** | Meldungen für erfolgreiche und fehlgeschlagene Abgleiche getrennt ein- oder ausschalten. |
 
-**Zeiger richten:** Öffne unter **Einstellungen** die Kalibrierung und halte die Uhr an. Bewege die Zeiger bei Bedarf schrittweise. Lies dann die sichtbare Stellung ab und gib Stunde, Minute und Sekunde ein. Die App fährt eine Referenz an. Vergleiche sie mit dem Zifferblatt und bestätige, um die Uhr wieder zu starten.
+**Zeiger richten:** Unter **Einstellungen** die Kalibrierung öffnen und die Uhr anhalten. Zeiger bei Bedarf schrittweise bewegen, die sichtbare Stellung ablesen und Stunde, Minute sowie Sekunde eingeben. Die App fährt eine Referenz an. Mit dem Zifferblatt vergleichen und bestätigen, um die Uhr wieder zu starten.
 
-## Kompatibilität und Datenschutz
+## Voraussetzungen und Datenschutz
 
-Version 1.5 unterstützt Android-Geräte mit Bluetooth LE ab API 26 und zielt auf Android 17 (API 37). Sie speichert Wochenplan, Einstellungen und den letzten Messwert lokal auf dem Handy und benötigt keinen Internetzugriff.
+Android ab API 26 (Android 8), Bluetooth LE. Version 1.5 zielt auf API 37. Wochenplan, Einstellungen und letzter Messwert bleiben lokal gespeichert. Die App benötigt keinen Internetzugriff.
 
-[Frage stellen oder Fehler melden](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/issues)
+[Frage stellen oder Fehler melden](https://github.com/Eugsterium/Mondaine-Stop2Go-Sync/issues) · [Lizenz](LICENSE)
 
 Dieses Projekt ist unabhängig von Mondaine.
