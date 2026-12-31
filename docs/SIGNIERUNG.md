@@ -34,7 +34,7 @@ Den Wert sofort im GitHub-Secret einfügen und danach die Zwischenablage übersc
 
 ## Abnahme
 
-Erster Lauf noch nicht durchgeführt: zunächst mit einem separaten Testschlüssel und unveröffentlichten Entwurf prüfen, dass fehlerhafter Hash, falsche App-ID, falsches Zertifikat und veröffentlichter Release abgewiesen werden. Danach mit echtem Schlüssel und neuem Entwurf den vorgesehenen Build signieren. Kein automatisches Deployment oder Release. GitHub Actions Runner benötigt Android Build-Tools 36.0.0, Java, gh, curl und jq; bei fehlendem Tool bewusst anhalten.
+Lokal am 31. Dezember 2026 geprüft: Die tatsächlich veröffentlichte 1.5-APK wurde mit einem synthetischen PKCS12-Testschlüssel und offiziellen Build-Tools 36.0.0 neu signiert und erfolgreich mit apksigner und zipalign verifiziert. Die Workflow-Schritte wurden mit simuliertem GitHub-API-Verkehr ausgeführt: falscher Eingabehash, falsche Paketkennung, falscher Zertifikatsfingerabdruck und bereits veröffentlichter Release wurden abgewiesen; Entwurfs-Upload und Bereinigung funktionierten in der Simulation. Der Testschlüssel wurde nicht veröffentlicht und darf nicht als Release-Schlüssel dienen. Der echte GitHub-Actions-Lauf und der Gerätetest stehen noch aus. Zuerst mit einem unveröffentlichten Entwurf testen; erst nach erfolgreicher persönlicher Prüfung veröffentlichen. Der Runner benötigt Android Build-Tools 36.0.0, Java, gh, curl und jq; bei fehlendem Tool bewusst anhalten.
 
 Offizielle Referenzen:
 - https://developer.android.com/tools/apksigner
