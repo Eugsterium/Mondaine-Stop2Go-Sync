@@ -1,0 +1,122 @@
+name: Stop2Go APK signieren
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_tag:
+        description: 'Tag eines unveröffentlichten Release-Entwurfs (z. B. v1.5-neuer-schluessel)'
+        required: true
+        type: string
+      input_sha256:
+        description: 'SHA-256 der hochgeladenen Stop2Go-input.apk (64 Hexzeichen)'
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: stop2go-release-signing
+  cancel-in-progress: false
+
+jobs:
+  signing:
+    if: github.repository == 'Eugsterium/Mondaine-Stop2Go-Sync' && github.ref == 'refs/heads/main' && github.actor == 'Eugsterium' && github.triggering_actor == 'Eugsterium'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: apk-signing
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.draft_tag }}
+      INPUT_SHA: ${{ inputs.input_sha256 }}
+      APP_ID: ch.clocktools.stop2go
+
+    steps:
+      - name: Entwurf und Eingabe prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$TAG" =~ ^v([0-9]+[.][0-9]+([.][0-9]+)?)(-[a-zA-Z0-9][a-zA-Z0-9.-]{0,39})?$ ]] || { echo "Ungueltiger Tag"; exit 1; }
+          version="${BASH_REMATCH[1]}"
+          [[ "$INPUT_SHA" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Ungueltiger SHA-256"; exit 1; }
+          dir="$RUNNER_TEMP/stop2go-signing"
+          mkdir -m 700 "$dir"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -s --arg tag "$TAG" 'add | map(select(.draft == true and .tag_name == $tag)) | if length == 1 then .[0] else error("Genau ein passender Entwurf erforderlich") end' > "$dir/release.json"
+          release_id="$(jq -er '.id | select(type == "number")' "$dir/release.json")"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" > "$dir/assets.json"
+          asset_id="$(jq -er '[.[] | select(.name == "Stop2Go-input.apk" and .state == "uploaded" and .size > 0 and .size <= 52428800)] | if length == 1 then .[0].id else error("Stop2Go-input.apk fehlt oder ist zu gross") end' "$dir/assets.json")"
+          [[ "$release_id" =~ ^[0-9]+$ && "$asset_id" =~ ^[0-9]+$ ]]
+          output="Stop2Go-Sync-$version-signed.apk"
+          jq -e --arg name "$output" 'all(.[]; .name != $name)' "$dir/assets.json" >/dev/null
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" -o "$dir/input.apk"
+          printf '%s  %s\n' "${INPUT_SHA,,}" "$dir/input.apk" | sha256sum --check --status || { echo "Eingabe-SHA-256 stimmt nicht"; exit 1; }
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          test -x "$bt/aapt" && test -x "$bt/zipalign" && test -x "$bt/apksigner" || { echo "Build-Tools 36.0.0 fehlen auf dem Runner"; exit 1; }
+          package_line="$("$bt/aapt" dump badging "$dir/input.apk" | sed -n '1p')"
+          [[ "$package_line" == "package: name='$APP_ID' "* ]] || { echo "Falsche Android-Paketkennung"; exit 1; }
+          [[ "$package_line" == *"versionName='$version'"* ]] || { echo "Version der APK passt nicht zum Entwurfstag"; exit 1; }
+          [[ "$package_line" =~ versionCode=\'([0-9]+)\' ]] || exit 1
+          [[ "${BASH_REMATCH[1]}" -ge 6 ]] || { echo "Alte Versionsnummer"; exit 1; }
+          printf '%s\n' "$release_id" > "$dir/release-id"
+          printf '%s\n' "$output" > "$dir/output-name"
+
+      - name: APK signieren und Signatur überprüfen
+        env:
+          SIGNING_KEY_B64: ${{ secrets.STOP2GO_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.STOP2GO_KEYSTORE_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.STOP2GO_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/stop2go-signing"
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          output="$(cat "$dir/output-name")"
+          keystore="$dir/release.p12"
+          trap 'rm -f "$keystore"' EXIT
+          [[ -n "$SIGNING_KEY_B64" && -n "$SIGNING_PASSWORD" ]] || { echo "Signatur-Secrets fehlen"; exit 1; }
+          expected="$(printf '%s' "$EXPECTED_CERT" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "Erwarteter Zertifikatsfingerabdruck fehlt"; exit 1; }
+          printf '%s' "$SIGNING_KEY_B64" | base64 --decode > "$keystore"
+          "$bt/zipalign" -P 16 -f 4 "$dir/input.apk" "$dir/aligned.apk"
+          "$bt/apksigner" sign --ks "$keystore" --ks-type PKCS12 --ks-key-alias stop2go \
+            --ks-pass env:SIGNING_PASSWORD --key-pass env:SIGNING_PASSWORD \
+            --out "$dir/$output" "$dir/aligned.apk"
+          "$bt/zipalign" -c -P 16 4 "$dir/$output"
+          "$bt/apksigner" verify --verbose --print-certs "$dir/$output" > "$dir/verification.txt"
+          mapfile -t digests < <(awk -F ': ' '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print tolower($2)}' "$dir/verification.txt")
+          [[ "${#digests[@]}" -eq 1 && "${digests[0]}" == "$expected" ]] || { echo "Signaturfingerabdruck stimmt nicht"; exit 1; }
+
+      - name: Signierte APK ausschließlich dem Entwurf hinzufügen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/stop2go-signing"
+          release_id="$(cat "$dir/release-id")"
+          output="$(cat "$dir/output-name")"
+          [[ "$release_id" =~ ^[0-9]+$ && "$output" =~ ^Stop2Go-Sync-[0-9.]+-signed[.]apk$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" | jq -e --arg tag "$TAG" '.draft == true and .tag_name == $tag' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" | jq -e --arg name "$output" 'all(.[]; .name != $name)' >/dev/null
+          curl --fail-with-body --silent --show-error --proto '=https' --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary "@$dir/$output" \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$release_id/assets?name=$output" -o "$dir/upload.json"
+          jq -e --arg name "$output" '.name == $name and .state == "uploaded"' "$dir/upload.json" >/dev/null
+          {
+            echo "### Signierte APK in Release-Entwurf hochgeladen"
+            echo "Datei: $output"
+            printf 'SHA-256: '
+            sha256sum "$dir/$output" | cut -d ' ' -f 1
+            echo "Keine Veröffentlichung ausgelöst. Vor Veröffentlichung Eingabe-APK entfernen und Gerätetest durchführen."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Temporäre Dateien entfernen
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/stop2go-signing"
