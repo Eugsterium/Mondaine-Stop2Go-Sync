@@ -10,6 +10,12 @@ Unabhängige App für die Mondaine Stop2Go-Bluetooth-Wanduhr. Sie überträgt di
 2. Öffne die Datei. Falls Android danach fragt, erlaube deinem Browser oder Dateimanager die Installation aus dieser Quelle. Diese Erlaubnis kannst du danach wieder deaktivieren.
 3. Für eine Aktualisierung installiere die neue, passend signierte APK über die bestehende App; eine Deinstallation kann lokale Einstellungen und Wochenpläne löschen. Bei einer Signaturwarnung nicht einfach deinstallieren.
 
+## Ausblick: Version 1.6
+
+Version 1.6 befindet sich als Release-Kandidat in der Geräte- und Freigabeprüfung. Geplant sind der automatische Abgleich mehrerer kompatibler Uhren, die geführte manuelle Uhr-Auswahl, eine klarere °C/°F-Wahl sowie Verbesserungen bei Zuverlässigkeit und Bedienung. Der aktuelle Download bleibt 1.5.
+
+[Entwicklungsstand und Freigabeprüfungen](docs/ENTWICKLUNGSSTAND-1.6.md)
+
 ## Erster Abgleich
 
 1. Bluetooth einschalten und die Wanduhr in Reichweite bringen.
